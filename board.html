@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💖 우리의 스티커 보드</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #ede7f6 100%);
+    }
+
+    /* ─────────────────────────────────────────
+       Header
+    ───────────────────────────────────────── */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 58px;
+      background: rgba(255,255,255,.88);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 200;
+      border-bottom: 1px solid rgba(255,182,193,.3);
+      box-shadow: 0 2px 12px rgba(180,100,200,.1);
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header a {
+      text-decoration: none;
+      color: #ce93d8;
+      font-size: .85rem;
+      transition: color .2s;
+    }
+    .header a:hover { color: #8e24aa; }
+    .header h1 { font-size: 1rem; font-weight: 700; color: #8e24aa; letter-spacing: -.4px; }
+
+    .counter {
+      background: linear-gradient(135deg, #f48fb1, #ce93d8);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: .82rem;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(180,100,200,.3);
+      white-space: nowrap;
+    }
+
+    /* ─────────────────────────────────────────
+       Board canvas
+    ───────────────────────────────────────── */
+    #board {
+      position: fixed;
+      top: 58px; left: 0; right: 0; bottom: 0;
+      overflow: hidden;
+    }
+
+    /* ─────────────────────────────────────────
+       Grape CSS Art (background decoration)
+    ───────────────────────────────────────── */
+    .grape-art {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+    }
+    .grape-art.art-tr { top: 10px;  right: 18px;  opacity: .2;  transform: rotate(10deg) scale(1.15); }
+    .grape-art.art-bl { bottom: 16px; left: 14px;  opacity: .16; transform: rotate(-14deg) scale(.9); }
+    .grape-art.art-mc { top: 38%; left: 44%; opacity: .07; transform: translate(-50%,-50%) scale(1.8); }
+
+    .grape-vine { width: 3px; height: 34px; background: linear-gradient(to bottom, #66bb6a, #2e7d32); margin: 0 auto; border-radius: 3px; }
+    .grape-leaf {
+      width: 44px; height: 36px;
+      background: radial-gradient(ellipse at 40% 38%, #a5d6a7, #388e3c);
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-30deg);
+      margin: -4px auto 3px;
+      position: relative; left: 4px;
+      box-shadow: inset -2px -2px 5px rgba(0,0,0,.1);
+    }
+    .grape-rows { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+    .grape-row  { display: flex; gap: 2px; }
+    .g {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 37% 33%, #e1bee7 0%, #ab47bc 55%, #6a1b9a 100%);
+      box-shadow: 2px 3px 6px rgba(0,0,0,.18), inset 1px 1px 3px rgba(255,255,255,.35);
+      display: block;
+    }
+
+    /* ─────────────────────────────────────────
+       Stickers
+    ───────────────────────────────────────── */
+    .sticker {
+      position: absolute;
+      width: 56px; height: 56px;
+      font-size: 2.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 3px 12px rgba(180,100,200,.22);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: box-shadow .2s, transform .15s;
+    }
+    .sticker:hover {
+      box-shadow: 0 6px 22px rgba(180,100,200,.42);
+      transform: scale(1.15) !important;
+      z-index: 300 !important;
+    }
+    .sticker.dragging {
+      cursor: grabbing;
+      box-shadow: 0 10px 32px rgba(180,100,200,.5);
+      transform: scale(1.22) !important;
+      z-index: 999 !important;
+      transition: none;
+    }
+
+    /* Tooltip */
+    .sticker .tip {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(50,10,80,.88);
+      color: white;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: .68rem;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s;
+      font-family: 'Noto Sans KR', sans-serif;
+      line-height: 1.5;
+      z-index: 400;
+    }
+    .sticker .tip::after {
+      content: '';
+      position: absolute;
+      top: 100%; left: 50%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-top-color: rgba(50,10,80,.88);
+    }
+    .sticker:hover .tip { opacity: 1; }
+
+    /* ── New sticker animation ── */
+    @keyframes fallBounce {
+      0%   { transform: translateY(-180px) scale(.25) rotate(-25deg); opacity: 0; }
+      55%  { transform: translateY(16px)   scale(1.3)  rotate(4deg);  opacity: 1; }
+      72%  { transform: translateY(-8px)   scale(.94)  rotate(-2deg); }
+      86%  { transform: translateY(4px)    scale(1.04) rotate(1deg);  }
+      100% { transform: translateY(0)      scale(1)    rotate(0deg);  opacity: 1; }
+    }
+    .sticker.new {
+      animation: fallBounce .85s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+
+    /* ── Empty state ── */
+    #empty-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 20px;
+    }
+    #empty-state .es-icon { font-size: 3.5rem; margin-bottom: 12px; opacity: .45; }
+    #empty-state p { color: rgba(156,39,176,.45); font-size: .95rem; }
+
+    /* ─────────────────────────────────────────
+       Token Overlay (fullscreen)
+    ───────────────────────────────────────── */
+    #token-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #fce4ec, #f3e5f5);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity .7s ease;
+    }
+    #token-overlay.visible   { display: flex; }
+    #token-overlay.fade-out  { opacity: 0; pointer-events: none; }
+
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid rgba(156,39,176,.2);
+      border-top-color: #9c27b0;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .big-emoji {
+      font-size: 5.5rem;
+      animation: popIn .65s cubic-bezier(.34,1.56,.64,1);
+      filter: drop-shadow(0 8px 22px rgba(180,60,200,.4));
+    }
+    @keyframes popIn {
+      0%   { transform: scale(0) translateY(-40px); opacity: 0; }
+      65%  { transform: scale(1.4); opacity: 1; }
+      82%  { transform: scale(.92); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .overlay-msg     { margin-top: 22px; font-size: 1.3rem; font-weight: 700; color: #8e24aa; text-align: center; }
+    .overlay-sub     { margin-top: 8px; font-size: .92rem; color: #ba68c8; }
+    .overlay-link    {
+      display: inline-block;
+      margin-top: 26px;
+      padding: 12px 28px;
+      background: linear-gradient(135deg, #f48fb1, #ce93d8);
+      color: white;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: .95rem;
+      box-shadow: 0 4px 16px rgba(180,100,200,.4);
+      transition: transform .2s;
+    }
+    .overlay-link:hover { transform: translateY(-2px); }
+
+    /* Sparkle particles */
+    @keyframes sparkle {
+      0%   { opacity: 0; transform: scale(0) translate(0, 0); }
+      40%  { opacity: 1; }
+      100% { opacity: 0; transform: scale(1.1) translate(var(--dx), var(--dy)); }
+    }
+    .sparkle {
+      position: absolute;
+      font-size: 1.6rem;
+      pointer-events: none;
+      animation: sparkle 1.1s ease-out forwards;
+    }
+
+    /* Config warning */
+    #config-warn {
+      display: none;
+      position: fixed;
+      bottom: 16px; left: 50%;
+      transform: translateX(-50%);
+      background: #fff3e0;
+      border: 2px solid #ffb74d;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: .82rem;
+      color: #e65100;
+      z-index: 500;
+      text-align: center;
+      max-width: 90vw;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Token processing overlay ── -->
+  <div id="token-overlay">
+    <div class="spinner" id="ov-spinner"></div>
+    <div id="ov-content"></div>
+  </div>
+
+  <!-- ── Header ── -->
+  <div class="header">
+    <div class="header-left">
+      <a href="index.html">← 홈</a>
+      <h1>💖 우리의 스티커 보드</h1>
+    </div>
+    <div class="counter">🌸 <span id="count">0</span>개</div>
+  </div>
+
+  <!-- ── Board ── -->
+  <div id="board">
+
+    <!-- Grape art decorations -->
+    <div class="grape-art art-tr">
+      <div class="grape-vine"></div>
+      <div class="grape-leaf"></div>
+      <div class="grape-rows">
+        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span></div>
+      </div>
+    </div>
+
+    <div class="grape-art art-bl">
+      <div class="grape-vine"></div>
+      <div class="grape-leaf"></div>
+      <div class="grape-rows">
+        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span></div>
+      </div>
+    </div>
+
+    <div class="grape-art art-mc">
+      <div class="grape-vine"></div>
+      <div class="grape-leaf"></div>
+      <div class="grape-rows">
+        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
+        <div class="grape-row"><span class="g"></span></div>
+      </div>
+    </div>
+
+    <!-- Empty state (hidden when stickers exist) -->
+    <div id="empty-state">
+      <div class="es-icon">🌸</div>
+      <p>아직 스티커가 없어요<br>부여자가 링크를 보내주길 기다려요 💕</p>
+    </div>
+
+  </div>
+
+  <div id="config-warn">⚠️ Firebase 설정이 필요해요. README.md를 참고해주세요.</div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script>
+    // =====================================================
+    // 여기에 Firebase 설정 입력
+    // =====================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyA5X6vNy7QpQiOGoTpNMO9ZyhTLYlsmMlo",
+      authDomain: "couple-sticker-board.firebaseapp.com",
+      projectId: "couple-sticker-board",
+      storageBucket: "couple-sticker-board.firebasestorage.app",
+      messagingSenderId: "265230929669",
+      appId: "1:265230929669:web:0e61fd3e46b69a9ddb716c"
+    };
+    // =====================================================
+
+    if (firebaseConfig.apiKey.startsWith('YOUR_')) {
+      document.getElementById('config-warn').style.display = 'block';
+    }
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // ─────────────────────────────────────────
+    // Token processing
+    // ─────────────────────────────────────────
+    const params     = new URLSearchParams(location.search);
+    const tokenParam = params.get('token');
+
+    async function processToken(tokenId) {
+      const overlay  = document.getElementById('token-overlay');
+      const spinner  = document.getElementById('ov-spinner');
+      const content  = document.getElementById('ov-content');
+      overlay.classList.add('visible');
+
+      try {
+        const tokenRef = db.collection('tokens').doc(tokenId);
+        const snap     = await tokenRef.get();
+
+        if (!snap.exists || snap.data().used) {
+          spinner.style.display = 'none';
+          content.innerHTML = `
+            <div style="text-align:center">
+              <div style="font-size:3.5rem">😢</div>
+              <div class="overlay-msg">이미 사용된 링크예요</div>
+              <div class="overlay-sub">스티커는 한 번만 받을 수 있어요</div>
+              <a href="board.html" class="overlay-link">보드 보기 💖</a>
+            </div>`;
+          return;
+        }
+
+        const emoji = snap.data().emoji;
+
+        // Place sticker at random position within safe bounds
+        const x = 8  + Math.random() * 76;
+        const y = 10 + Math.random() * 68;
+
+        await db.collection('stickers').add({
+          emoji,
+          x,
+          y,
+          createdAt:  firebase.firestore.FieldValue.serverTimestamp(),
+          fromToken:  tokenId
+        });
+
+        // Mark token used (transaction-safe via update)
+        await tokenRef.update({
+          used:   true,
+          usedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        // Show success
+        spinner.style.display = 'none';
+        content.innerHTML = `
+          <div style="text-align:center" id="success-block">
+            <div class="big-emoji">${emoji}</div>
+            <div class="overlay-msg">스티커가 도착했어요! 🎉</div>
+            <div class="overlay-sub">보드에서 확인해보세요 💕</div>
+          </div>`;
+
+        // Sparkle burst
+        const sparkEmojis = ['✨','💫','⭐','🌟','💝','🎀','🌸','💖'];
+        for (let i = 0; i < 8; i++) {
+          setTimeout(() => {
+            const sp    = document.createElement('div');
+            sp.className = 'sparkle';
+            const angle = (i / 8) * Math.PI * 2;
+            const dist  = 90 + Math.random() * 60;
+            sp.style.cssText = `left:50%;top:42%;--dx:${Math.cos(angle)*dist}px;--dy:${Math.sin(angle)*dist}px;animation-delay:${i*0.08}s`;
+            sp.textContent = sparkEmojis[i];
+            overlay.appendChild(sp);
+          }, i * 60);
+        }
+
+        // Fade overlay out → show board
+        setTimeout(() => {
+          overlay.classList.add('fade-out');
+          setTimeout(() => {
+            overlay.classList.remove('visible', 'fade-out');
+            history.replaceState({}, '', 'board.html');
+          }, 700);
+        }, 2800);
+
+      } catch (err) {
+        console.error(err);
+        spinner.style.display = 'none';
+        content.innerHTML = `
+          <div style="text-align:center">
+            <div style="font-size:3rem">⚠️</div>
+            <div class="overlay-msg">오류가 발생했어요</div>
+            <div class="overlay-sub">Firebase 설정을 확인해주세요</div>
+            <a href="board.html" class="overlay-link" style="margin-top:20px">보드로 이동</a>
+          </div>`;
+      }
+    }
+
+    if (tokenParam) processToken(tokenParam);
+
+    // ─────────────────────────────────────────
+    // Sticker board — real-time Firestore sync
+    // ─────────────────────────────────────────
+    const board      = document.getElementById('board');
+    const countEl    = document.getElementById('count');
+    const emptyState = document.getElementById('empty-state');
+    const stickerMap = new Map(); // docId → element
+
+    function fmtDate(ts) {
+      if (!ts) return '방금 전';
+      const d   = ts.toDate();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function buildSticker(id, data, isNew) {
+      const el = document.createElement('div');
+      el.className = 'sticker' + (isNew ? ' new' : '');
+      el.dataset.id = id;
+      el.style.left  = data.x + '%';
+      el.style.top   = data.y + '%';
+      el.style.zIndex = data.createdAt ? Math.floor((data.createdAt.seconds || 0) % 10000) : 1;
+      el.innerHTML = `${data.emoji}<div class="tip">💝 ${fmtDate(data.createdAt)}에<br>선물 받은 스티커예요</div>`;
+      if (isNew) el.addEventListener('animationend', () => el.classList.remove('new'), { once: true });
+      return el;
+    }
+
+    let firstSnapshot = true;
+
+    db.collection('stickers').orderBy('createdAt', 'asc').onSnapshot(snapshot => {
+      snapshot.docChanges().forEach(change => {
+        const id   = change.doc.id;
+        const data = change.doc.data();
+
+        if (change.type === 'added') {
+          if (stickerMap.has(id)) return;
+          const el = buildSticker(id, data, !firstSnapshot);
+          board.appendChild(el);
+          stickerMap.set(id, el);
+        }
+
+        if (change.type === 'modified') {
+          const el = stickerMap.get(id);
+          if (el && !isDragging) {
+            el.style.left = data.x + '%';
+            el.style.top  = data.y + '%';
+          }
+        }
+
+        if (change.type === 'removed') {
+          const el = stickerMap.get(id);
+          if (el) { el.remove(); stickerMap.delete(id); }
+        }
+      });
+
+      const n = stickerMap.size;
+      countEl.textContent  = n;
+      emptyState.style.display = n === 0 ? 'flex' : 'none';
+      firstSnapshot = false;
+
+    }, err => console.error('Firestore snapshot error:', err));
+
+    // ─────────────────────────────────────────
+    // Drag & Drop (mouse + touch)
+    // ─────────────────────────────────────────
+    let isDragging  = false;
+    let dragEl      = null;
+    let dragOffX    = 0;
+    let dragOffY    = 0;
+
+    function boardRect()  { return board.getBoundingClientRect(); }
+
+    function startDrag(el, cx, cy) {
+      isDragging = true;
+      dragEl     = el;
+      el.classList.add('dragging');
+      const r  = el.getBoundingClientRect();
+      dragOffX = cx - r.left;
+      dragOffY = cy - r.top;
+    }
+
+    function moveDrag(cx, cy) {
+      if (!isDragging || !dragEl) return;
+      const br = boardRect();
+      const x  = ((cx - dragOffX - br.left) / br.width)  * 100;
+      const y  = ((cy - dragOffY - br.top)  / br.height) * 100;
+      dragEl.style.left = Math.max(0, Math.min(92, x)) + '%';
+      dragEl.style.top  = Math.max(0, Math.min(90, y)) + '%';
+    }
+
+    async function endDrag() {
+      if (!isDragging || !dragEl) return;
+      isDragging = false;
+      dragEl.classList.remove('dragging');
+
+      const id = dragEl.dataset.id;
+      const br = boardRect();
+      const r  = dragEl.getBoundingClientRect();
+      const x  = ((r.left - br.left) / br.width)  * 100;
+      const y  = ((r.top  - br.top)  / br.height) * 100;
+
+      try {
+        await db.collection('stickers').doc(id).update({ x, y });
+      } catch (e) { console.error('Position save failed', e); }
+
+      dragEl = null;
+    }
+
+    // Mouse
+    board.addEventListener('mousedown', e => {
+      const s = e.target.closest('.sticker');
+      if (s) { e.preventDefault(); startDrag(s, e.clientX, e.clientY); }
+    });
+    document.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+    document.addEventListener('mouseup',   () => endDrag());
+
+    // Touch
+    board.addEventListener('touchstart', e => {
+      const s = e.target.closest('.sticker');
+      if (s) {
+        e.preventDefault();
+        const t = e.touches[0];
+        startDrag(s, t.clientX, t.clientY);
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchmove', e => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const t = e.touches[0];
+      moveDrag(t.clientX, t.clientY);
+    }, { passive: false });
+
+    document.addEventListener('touchend', () => endDrag());
+  </script>
+</body>
+</html>

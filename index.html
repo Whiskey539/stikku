@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💖 우리의 스티커 보드</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #ede7f6 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Grape CSS Art ── */
+    .grape-art {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+    }
+    .grape-art.art-tl { top: -10px; left: -10px; opacity: .22; transform: rotate(-15deg) scale(1.1); }
+    .grape-art.art-br { bottom: -20px; right: -10px; opacity: .18; transform: rotate(12deg) scale(.9); }
+
+    .grape-vine { width: 3px; height: 32px; background: linear-gradient(to bottom, #66bb6a, #2e7d32); margin: 0 auto; border-radius: 3px; }
+    .grape-leaf { width: 42px; height: 34px; background: radial-gradient(ellipse at 40% 38%, #a5d6a7, #388e3c); border-radius: 50% 50% 50% 0; transform: rotate(-30deg); margin: -4px auto 3px; position: relative; left: 4px; box-shadow: inset -2px -2px 5px rgba(0,0,0,.1); }
+    .grape-rows { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+    .grape-row { display: flex; gap: 2px; }
+    .g {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 37% 33%, #e1bee7 0%, #ab47bc 55%, #6a1b9a 100%);
+      box-shadow: 2px 3px 5px rgba(0,0,0,.18), inset 1px 1px 3px rgba(255,255,255,.35);
+      display: block;
+    }
+
+    /* ── Logo & Headings ── */
+    .logo {
+      font-size: 4.5rem;
+      margin-bottom: 8px;
+      animation: float 3.5s ease-in-out infinite;
+      filter: drop-shadow(0 6px 16px rgba(180,60,200,.25));
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #8e24aa;
+      text-align: center;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+    .subtitle {
+      color: #ba68c8;
+      font-size: .95rem;
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    /* ── Buttons ── */
+    .buttons { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 300px; }
+
+    .main-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px 24px;
+      border-radius: 22px;
+      text-decoration: none;
+      font-size: 1.05rem;
+      font-weight: 700;
+      transition: transform .22s, box-shadow .22s;
+    }
+    .main-btn:hover  { transform: translateY(-3px); }
+    .main-btn:active { transform: translateY(0); }
+
+    .btn-board {
+      background: linear-gradient(135deg, #f48fb1, #ce93d8);
+      color: white;
+      box-shadow: 0 6px 22px rgba(180,100,200,.4);
+    }
+    .btn-giver {
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(10px);
+      color: #8e24aa;
+      box-shadow: 0 4px 16px rgba(180,100,200,.18);
+      border: 2px solid rgba(206,147,216,.45);
+    }
+    .btn-icon { font-size: 1.4rem; }
+
+    .footer {
+      position: fixed;
+      bottom: 16px;
+      color: rgba(180,100,200,.5);
+      font-size: .75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background grape bunches -->
+  <div class="grape-art art-tl">
+    <div class="grape-vine"></div>
+    <div class="grape-leaf"></div>
+    <div class="grape-rows">
+      <div class="grape-row"><span class="g"></span><span class="g"></span></div>
+      <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
+      <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span></div>
+      <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
+      <div class="grape-row"><span class="g"></span><span class="g"></span></div>
+      <div class="grape-row"><span class="g"></span></div>
+    </div>
+  </div>
+
+  <div class="grape-art art-br">
+    <div class="grape-vine"></div>
+    <div class="grape-leaf"></div>
+    <div class="grape-rows">
+      <div class="grape-row"><span class="g"></span><span class="g"></span></div>
+      <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
+      <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span></div>
+      <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
+      <div class="grape-row"><span class="g"></span><span class="g"></span></div>
+    </div>
+  </div>
+
+  <div class="logo">🍇</div>
+  <h1>우리의 스티커 보드 💖</h1>
+  <p class="subtitle">소중한 사람에게 스티커를 선물해요 ✨</p>
+
+  <div class="buttons">
+    <a href="board.html" class="main-btn btn-board">
+      <span class="btn-icon">🌸</span>
+      <span>스티커 보드 보기</span>
+    </a>
+    <a href="giver.html" class="main-btn btn-giver">
+      <span class="btn-icon">🎀</span>
+      <span>스티커 주기 (부여자)</span>
+    </a>
+  </div>
+
+  <div class="footer">v1.0 · 커플 전용 💕</div>
+</body>
+</html>

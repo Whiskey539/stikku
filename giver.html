@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎀 스티커 주기</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #ede7f6 100%);
+      padding: 20px 16px 60px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: #ce93d8;
+      font-size: .88rem;
+      margin-bottom: 8px;
+      transition: color .2s;
+    }
+    .back-link:hover { color: #8e24aa; }
+
+    .page-header {
+      text-align: center;
+      padding: 10px 0 28px;
+    }
+    .page-header h1 {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #8e24aa;
+      margin-bottom: 6px;
+    }
+    .page-header p { color: #ba68c8; font-size: .9rem; }
+
+    /* ── Card ── */
+    .card {
+      background: rgba(255,255,255,.82);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 22px rgba(180,100,200,.12);
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .card h2 {
+      font-size: .95rem;
+      color: #8e24aa;
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: -0.3px;
+    }
+
+    /* ── Emoji Palette ── */
+    .emoji-palette {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .emoji-btn {
+      aspect-ratio: 1;
+      font-size: 1.65rem;
+      border: 3px solid transparent;
+      border-radius: 16px;
+      background: rgba(255,255,255,.75);
+      cursor: pointer;
+      transition: transform .18s, box-shadow .18s, border-color .18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(180,100,200,.14);
+    }
+    .emoji-btn:hover {
+      transform: scale(1.12);
+      box-shadow: 0 4px 14px rgba(180,100,200,.3);
+    }
+    .emoji-btn.selected {
+      border-color: #ce93d8;
+      background: linear-gradient(135deg, #fce4ec, #f3e5f5);
+      transform: scale(1.16);
+      box-shadow: 0 4px 18px rgba(180,100,200,.42);
+    }
+
+    .selected-preview {
+      text-align: center;
+      padding: 12px;
+      background: rgba(255,255,255,.5);
+      border-radius: 14px;
+    }
+    .preview-emoji { font-size: 2.6rem; display: block; }
+    .preview-text  { font-size: .78rem; color: #ba68c8; margin-top: 4px; }
+
+    /* ── Generate Button ── */
+    .generate-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #f48fb1, #ce93d8);
+      color: white;
+      border: none;
+      border-radius: 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 4px 18px rgba(180,100,200,.35);
+    }
+    .generate-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(180,100,200,.45);
+    }
+    .generate-btn:active:not(:disabled) { transform: translateY(0); }
+    .generate-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    /* ── Generated Link Box ── */
+    .link-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      background: rgba(255,255,255,.6);
+      border-radius: 14px;
+      border: 2px dashed #ce93d8;
+    }
+    .link-url {
+      font-size: .76rem;
+      color: #6a1b9a;
+      word-break: break-all;
+      font-family: monospace;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .copy-btn {
+      width: 100%;
+      padding: 10px;
+      background: #f3e5f5;
+      color: #8e24aa;
+      border: none;
+      border-radius: 10px;
+      font-size: .9rem;
+      font-weight: 700;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .copy-btn:hover   { background: #e1bee7; }
+    .copy-btn.copied  { background: #c8e6c9; color: #2e7d32; }
+
+    /* ── Link History ── */
+    .link-list { list-style: none; }
+
+    .link-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      background: rgba(255,255,255,.65);
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+    .link-emoji { font-size: 1.5rem; flex-shrink: 0; }
+    .link-info  { flex: 1; min-width: 0; }
+    .link-short {
+      color: #6a1b9a;
+      font-size: .74rem;
+      font-family: monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .link-date  { color: #bdbdbd; font-size: .7rem; margin-top: 2px; }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: .7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge.unused { background: #e8f5e9; color: #2e7d32; }
+    .badge.used   { background: #f5f5f5; color: #9e9e9e; }
+
+    .copy-small {
+      padding: 5px 10px;
+      background: #f3e5f5;
+      color: #8e24aa;
+      border: none;
+      border-radius: 8px;
+      font-size: .7rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background .2s;
+    }
+    .copy-small:hover { background: #e1bee7; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px;
+      color: #ba68c8;
+      font-size: .9rem;
+    }
+    .empty-icon { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+
+    /* ── Config Warning ── */
+    .config-warning {
+      display: none;
+      background: #fff3e0;
+      border: 2px solid #ffb74d;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+      font-size: .88rem;
+      color: #e65100;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="back-link">← 홈으로</a>
+
+  <div class="page-header">
+    <h1>🎀 스티커 주기</h1>
+    <p>소중한 사람에게 스티커를 선물하세요 💝</p>
+  </div>
+
+  <div class="config-warning" id="config-warning">
+    ⚠️ Firebase 설정이 필요해요. README.md를 참고해서 <code>firebaseConfig</code>를 입력해주세요.
+  </div>
+
+  <!-- Step 1 -->
+  <div class="card">
+    <h2>1단계 · 스티커 선택</h2>
+    <div class="emoji-palette" id="palette">
+      <button class="emoji-btn" data-emoji="🌸">🌸</button>
+      <button class="emoji-btn" data-emoji="⭐">⭐</button>
+      <button class="emoji-btn" data-emoji="🍓">🍓</button>
+      <button class="emoji-btn" data-emoji="🌈">🌈</button>
+      <button class="emoji-btn" data-emoji="💖">💖</button>
+      <button class="emoji-btn" data-emoji="🎀">🎀</button>
+      <button class="emoji-btn" data-emoji="🍀">🍀</button>
+      <button class="emoji-btn" data-emoji="🦋">🦋</button>
+      <button class="emoji-btn" data-emoji="🌙">🌙</button>
+      <button class="emoji-btn" data-emoji="🍭">🍭</button>
+    </div>
+    <div class="selected-preview" id="preview" style="display:none">
+      <span class="preview-emoji" id="preview-emoji"></span>
+      <div class="preview-text">선택된 스티커</div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="card">
+    <h2>2단계 · 링크 생성</h2>
+    <button class="generate-btn" id="gen-btn" disabled>💝 스티커 링크 만들기</button>
+    <div class="link-box" id="link-box">
+      <div class="link-url" id="link-url"></div>
+      <button class="copy-btn" id="copy-btn">📋 링크 복사하기</button>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card">
+    <h2>📋 생성된 링크 목록</h2>
+    <ul class="link-list" id="link-list">
+      <li class="empty-state">
+        <span class="empty-icon">🌸</span>
+        아직 생성된 링크가 없어요
+      </li>
+    </ul>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script>
+    // =====================================================
+    // 여기에 Firebase 설정 입력
+    // =====================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyA5X6vNy7QpQiOGoTpNMO9ZyhTLYlsmMlo",
+      authDomain: "couple-sticker-board.firebaseapp.com",
+      projectId: "couple-sticker-board",
+      storageBucket: "couple-sticker-board.firebasestorage.app",
+      messagingSenderId: "265230929669",
+      appId: "1:265230929669:web:0e61fd3e46b69a9ddb716c"
+    };
+    // =====================================================
+
+    // Config guard
+    if (firebaseConfig.apiKey.startsWith('YOUR_')) {
+      document.getElementById('config-warning').style.display = 'block';
+    }
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // ── State ──────────────────────────────────────────
+    let selectedEmoji = null;
+    let pendingLink   = null;
+
+    // ── Emoji palette ──────────────────────────────────
+    document.querySelectorAll('.emoji-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedEmoji = btn.dataset.emoji;
+
+        document.getElementById('preview-emoji').textContent = selectedEmoji;
+        document.getElementById('preview').style.display = 'block';
+        document.getElementById('gen-btn').disabled = false;
+        document.getElementById('link-box').style.display = 'none';
+      });
+    });
+
+    // ── Generate link ──────────────────────────────────
+    document.getElementById('gen-btn').addEventListener('click', async () => {
+      if (!selectedEmoji) return;
+
+      const btn = document.getElementById('gen-btn');
+      btn.disabled = true;
+      btn.textContent = '⏳ 생성 중...';
+
+      try {
+        const tokenId = generateToken();
+        await db.collection('tokens').doc(tokenId).set({
+          emoji:     selectedEmoji,
+          used:      false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        const base = location.href.replace(/giver\.html.*$/, '');
+        pendingLink = `${base}board.html?token=${tokenId}`;
+
+        document.getElementById('link-url').textContent = pendingLink;
+        document.getElementById('link-box').style.display = 'block';
+        resetCopyBtn();
+      } catch (err) {
+        console.error(err);
+        alert('오류가 발생했어요. Firebase 설정을 확인해주세요.\n' + err.message);
+      }
+
+      btn.disabled = false;
+      btn.textContent = '💝 스티커 링크 만들기';
+    });
+
+    // ── Copy helpers ───────────────────────────────────
+    function copyToClipboard(text, btn, successText = '✅ 복사됐어요!', originalText = '📋 링크 복사하기') {
+      navigator.clipboard.writeText(text).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      });
+      btn.textContent = successText;
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove('copied');
+      }, 2000);
+    }
+
+    function resetCopyBtn() {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '📋 링크 복사하기';
+      btn.classList.remove('copied');
+    }
+
+    document.getElementById('copy-btn').addEventListener('click', function () {
+      const url = document.getElementById('link-url').textContent;
+      copyToClipboard(url, this);
+    });
+
+    // ── Token ID generator ─────────────────────────────
+    function generateToken() {
+      if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+        return crypto.randomUUID().replace(/-/g, '');
+      }
+      return Date.now().toString(36) + Math.random().toString(36).substring(2, 12);
+    }
+
+    // ── Timestamp formatter ────────────────────────────
+    function fmt(ts) {
+      if (!ts) return '방금 전';
+      const d = ts.toDate();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    // ── Token history (real-time) ──────────────────────
+    db.collection('tokens').orderBy('createdAt', 'desc').limit(30).onSnapshot(snapshot => {
+      const list = document.getElementById('link-list');
+
+      if (snapshot.empty) {
+        list.innerHTML = `<li class="empty-state"><span class="empty-icon">🌸</span>아직 생성된 링크가 없어요</li>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      const base = location.href.replace(/giver\.html.*$/, '');
+
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        const link = `${base}board.html?token=${doc.id}`;
+
+        const li = document.createElement('li');
+        li.className = 'link-item';
+        li.dataset.link = link;
+        li.innerHTML = `
+          <span class="link-emoji">${data.emoji}</span>
+          <div class="link-info">
+            <div class="link-short">…${doc.id.slice(-14)}</div>
+            <div class="link-date">${fmt(data.createdAt)}</div>
+          </div>
+          <span class="badge ${data.used ? 'used' : 'unused'}">${data.used ? '사용됨' : '미사용'}</span>
+          ${!data.used ? `<button class="copy-small" data-link="${link}">복사</button>` : ''}
+        `;
+        list.appendChild(li);
+      });
+    }, err => {
+      console.error('Firestore error:', err);
+    });
+
+    // Event delegation for small copy buttons
+    document.getElementById('link-list').addEventListener('click', e => {
+      const btn = e.target.closest('.copy-small');
+      if (!btn) return;
+      const url = btn.dataset.link;
+      navigator.clipboard.writeText(url).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = url; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      });
+      const orig = btn.textContent;
+      btn.textContent = '✅';
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    });
+  </script>
+</body>
+</html>
