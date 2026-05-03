@@ -54,45 +54,94 @@
     }
 
     /* ─────────────────────────────────────────
-       Board canvas
+       Board canvas — paper surface
     ───────────────────────────────────────── */
     #board {
       position: fixed;
       top: 58px; left: 0; right: 0; bottom: 0;
       overflow: hidden;
+      background:
+        radial-gradient(circle, rgba(180,100,220,.09) 1px, transparent 1px),
+        linear-gradient(160deg, #fffafd 0%, #fdf5ff 55%, #f8f3ff 100%);
+      background-size: 28px 28px, 100% 100%;
     }
 
     /* ─────────────────────────────────────────
-       Grape CSS Art (background decoration)
+       Grape vine garland (top frame)
     ───────────────────────────────────────── */
-    .grape-art {
+    .vine-top {
       position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 138px;
       pointer-events: none;
       user-select: none;
+      z-index: 1;
     }
-    .grape-art.art-tr { top: 10px;  right: 18px;  opacity: .2;  transform: rotate(10deg) scale(1.15); }
-    .grape-art.art-bl { bottom: 16px; left: 14px;  opacity: .16; transform: rotate(-14deg) scale(.9); }
-    .grape-art.art-mc { top: 38%; left: 44%; opacity: .07; transform: translate(-50%,-50%) scale(1.8); }
 
-    .grape-vine { width: 3px; height: 34px; background: linear-gradient(to bottom, #66bb6a, #2e7d32); margin: 0 auto; border-radius: 3px; }
-    .grape-leaf {
-      width: 44px; height: 36px;
-      background: radial-gradient(ellipse at 40% 38%, #a5d6a7, #388e3c);
-      border-radius: 50% 50% 50% 0;
-      transform: rotate(-30deg);
-      margin: -4px auto 3px;
-      position: relative; left: 4px;
-      box-shadow: inset -2px -2px 5px rgba(0,0,0,.1);
+    /* shadow fade below garland */
+    .vine-top::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 28px;
+      background: linear-gradient(to bottom, rgba(220,190,255,.12), transparent);
     }
-    .grape-rows { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-    .grape-row  { display: flex; gap: 2px; }
-    .g {
-      width: 32px; height: 32px;
+
+    /* horizontal vine rail */
+    .vine-rail {
+      position: absolute;
+      top: 24px; left: -6px; right: -6px;
+      height: 8px;
+      background: linear-gradient(to right,
+        #2e7d32, #66bb6a, #43a047, #81c784,
+        #43a047, #66bb6a, #43a047, #81c784, #2e7d32);
+      border-radius: 5px;
+      box-shadow: 0 3px 10px rgba(56,142,60,.28);
+    }
+
+    /* cluster wrapper (hangs from rail) */
+    .vc {
+      position: absolute;
+      top: 18px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* thin stem from rail to grapes */
+    .vc-stem {
+      width: 3px;
+      background: linear-gradient(to bottom, #43a047, #81c784);
+      border-radius: 2px;
+      margin: 0 auto;
+    }
+
+    /* grape rows */
+    .vc-grapes { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .vc-row    { display: flex; gap: 3px; }
+    .vg {
       border-radius: 50%;
-      background: radial-gradient(circle at 37% 33%, #e1bee7 0%, #ab47bc 55%, #6a1b9a 100%);
-      box-shadow: 2px 3px 6px rgba(0,0,0,.18), inset 1px 1px 3px rgba(255,255,255,.35);
+      background: radial-gradient(circle at 36% 32%, #f3e5f5 0%, #ce93d8 42%, #7b1fa2 100%);
+      box-shadow: 1px 2px 5px rgba(0,0,0,.18), inset 1px 1px 3px rgba(255,255,255,.45);
       display: block;
     }
+    .vg.sm { width: 18px; height: 18px; }
+    .vg.md { width: 22px; height: 22px; }
+    .vg.lg { width: 26px; height: 26px; }
+
+    /* leaf on vine */
+    .vl {
+      position: absolute;
+      top: 8px;
+      width: 30px; height: 23px;
+      background: radial-gradient(ellipse at 42% 40%, #c8e6c9, #388e3c);
+      border-radius: 50% 50% 50% 0;
+      box-shadow: inset -1px -1px 4px rgba(0,0,0,.12);
+    }
+    .vl.r { border-radius: 50% 50% 0 50%; }
+    .vl.tilt-l { transform: rotate(-20deg); }
+    .vl.tilt-r { transform: rotate(15deg); }
 
     /* ─────────────────────────────────────────
        Stickers
@@ -287,48 +336,81 @@
   <!-- ── Board ── -->
   <div id="board">
 
-    <!-- Grape art decorations -->
-    <div class="grape-art art-tr">
-      <div class="grape-vine"></div>
-      <div class="grape-leaf"></div>
-      <div class="grape-rows">
-        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span></div>
-      </div>
-    </div>
+    <!-- ── Grape vine garland ── -->
+    <div class="vine-top">
+      <div class="vine-rail"></div>
 
-    <div class="grape-art art-bl">
-      <div class="grape-vine"></div>
-      <div class="grape-leaf"></div>
-      <div class="grape-rows">
-        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span></div>
-      </div>
-    </div>
+      <!-- Leaves -->
+      <div class="vl tilt-r" style="left:5%"></div>
+      <div class="vl r tilt-l" style="left:19%"></div>
+      <div class="vl tilt-r" style="left:43%"></div>
+      <div class="vl r tilt-l" style="left:62%"></div>
+      <div class="vl tilt-r" style="left:79%"></div>
+      <div class="vl r tilt-l" style="left:93%"></div>
 
-    <div class="grape-art art-mc">
-      <div class="grape-vine"></div>
-      <div class="grape-leaf"></div>
-      <div class="grape-rows">
-        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span><span class="g"></span></div>
-        <div class="grape-row"><span class="g"></span></div>
+      <!-- Cluster 1 (small, 3-row) -->
+      <div class="vc" style="left:10%">
+        <div class="vc-stem" style="height:14px"></div>
+        <div class="vc-grapes">
+          <div class="vc-row"><span class="vg sm"></span><span class="vg sm"></span></div>
+          <div class="vc-row"><span class="vg sm"></span><span class="vg sm"></span><span class="vg sm"></span></div>
+          <div class="vc-row"><span class="vg sm"></span><span class="vg sm"></span></div>
+          <div class="vc-row"><span class="vg sm"></span></div>
+        </div>
+      </div>
+
+      <!-- Cluster 2 (large, 5-row) -->
+      <div class="vc" style="left:28%">
+        <div class="vc-stem" style="height:10px"></div>
+        <div class="vc-grapes">
+          <div class="vc-row"><span class="vg md"></span><span class="vg md"></span></div>
+          <div class="vc-row"><span class="vg md"></span><span class="vg md"></span><span class="vg md"></span></div>
+          <div class="vc-row"><span class="vg md"></span><span class="vg md"></span><span class="vg md"></span><span class="vg md"></span></div>
+          <div class="vc-row"><span class="vg md"></span><span class="vg md"></span><span class="vg md"></span></div>
+          <div class="vc-row"><span class="vg md"></span><span class="vg md"></span></div>
+          <div class="vc-row"><span class="vg md"></span></div>
+        </div>
+      </div>
+
+      <!-- Cluster 3 (largest, centered) -->
+      <div class="vc" style="left:50%">
+        <div class="vc-stem" style="height:8px"></div>
+        <div class="vc-grapes">
+          <div class="vc-row"><span class="vg lg"></span><span class="vg lg"></span></div>
+          <div class="vc-row"><span class="vg lg"></span><span class="vg lg"></span><span class="vg lg"></span></div>
+          <div class="vc-row"><span class="vg lg"></span><span class="vg lg"></span><span class="vg lg"></span><span class="vg lg"></span></div>
+          <div class="vc-row"><span class="vg lg"></span><span class="vg lg"></span><span class="vg lg"></span></div>
+          <div class="vc-row"><span class="vg lg"></span><span class="vg lg"></span></div>
+          <div class="vc-row"><span class="vg lg"></span></div>
+        </div>
+      </div>
+
+      <!-- Cluster 4 (medium) -->
+      <div class="vc" style="left:72%">
+        <div class="vc-stem" style="height:12px"></div>
+        <div class="vc-grapes">
+          <div class="vc-row"><span class="vg md"></span><span class="vg md"></span><span class="vg md"></span></div>
+          <div class="vc-row"><span class="vg md"></span><span class="vg md"></span><span class="vg md"></span><span class="vg md"></span></div>
+          <div class="vc-row"><span class="vg md"></span><span class="vg md"></span><span class="vg md"></span></div>
+          <div class="vc-row"><span class="vg md"></span><span class="vg md"></span></div>
+          <div class="vc-row"><span class="vg md"></span></div>
+        </div>
+      </div>
+
+      <!-- Cluster 5 (small) -->
+      <div class="vc" style="left:89%">
+        <div class="vc-stem" style="height:16px"></div>
+        <div class="vc-grapes">
+          <div class="vc-row"><span class="vg sm"></span><span class="vg sm"></span></div>
+          <div class="vc-row"><span class="vg sm"></span><span class="vg sm"></span><span class="vg sm"></span></div>
+          <div class="vc-row"><span class="vg sm"></span><span class="vg sm"></span></div>
+          <div class="vc-row"><span class="vg sm"></span></div>
+        </div>
       </div>
     </div>
 
     <!-- Empty state (hidden when stickers exist) -->
-    <div id="empty-state">
+    <div id="empty-state" style="padding-top: 130px;">
       <div class="es-icon">🌸</div>
       <p>아직 스티커가 없어요<br>부여자가 링크를 보내주길 기다려요 💕</p>
     </div>
